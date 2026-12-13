@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import SetupBanner from "@/components/SetupBanner";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,7 +25,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </Link>
           </nav>
         </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-8">{children}</main>
+        <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 px-6 py-8">
+          <div className="print:hidden">
+            <SetupBanner />
+          </div>
+          {children}
+        </main>
       </body>
     </html>
   );

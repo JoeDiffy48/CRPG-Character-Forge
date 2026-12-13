@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useRef, useState } from "react";
+import { exportCharacters, importCharacters } from "@/lib/backup";
 import { getRuleset } from "@/data/rulesets";
 import { className, lineageName } from "@/lib/character";
 import { deleteCharacter, sortByRecent, useCharacters } from "@/lib/storage";
@@ -8,14 +10,54 @@ import { deleteCharacter, sortByRecent, useCharacters } from "@/lib/storage";
 export default function Home() {
   const all = useCharacters();
   const characters = all && sortByRecent(all);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  async function onImport(file: File) {
+    try {
+      const n = await importCharacters(file);
+      setNotice(`Imported ${n} character${n === 1 ? "" : "s"}.`);
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  function remove(c: { id: string; name: string }) {
+    if (confirm(`Delete ${c.name || "this character"}? This can't be undone.`)) deleteCharacter(c.id);
+  }
 
   return (
     <div className="space-y-8">
       <section>
         <h1 className="font-serif text-4xl text-amber-200">Your characters</h1>
         <p className="mt-2 text-stone-400">
-          Build a hero for D&amp;D 5e or Pathfinder 2e. Saved in this browser.
+          Build a hero for D&amp;D 5e or Pathfinder 2e. Saved in this browser; export a backup to keep them safe.
         </p>
+        <div className="mt-3 flex gap-4 text-sm">
+          <button
+            type="button"
+            className="text-amber-400 hover:underline disabled:opacity-50"
+            disabled={!characters?.length}
+            onClick={() => characters && exportCharacters(characters)}
+          >
+            Export backup
+          </button>
+          <button type="button" className="text-amber-400 hover:underline" onClick={() => fileInput.current?.click()}>
+            Import backup
+          </button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) onImport(f);
+              e.target.value = "";
+            }}
+          />
+        </div>
+        {notice && <p className="mt-2 text-sm text-stone-300">{notice}</p>}
       </section>
 
       {characters === null ? null : characters.length === 0 ? (
@@ -44,7 +86,7 @@ export default function Home() {
                 </div>
                 </div>
               </Link>
-              <button onClick={() => deleteCharacter(c.id)} className="mt-3 text-xs text-stone-500 hover:text-red-400">
+              <button onClick={() => remove(c)} className="mt-3 text-xs text-stone-500 hover:text-red-400">
                 Delete
               </button>
             </li>

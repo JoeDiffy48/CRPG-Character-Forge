@@ -12,7 +12,11 @@ npm run dev
 
 The AI features use Claude (`claude-opus-5-5`) through the Anthropic API. Get a key at https://console.anthropic.com/settings/keys. Portraits use OpenAI's image API (`gpt-image-2.6-flare` by default; set `OPENAI_IMAGE_MODEL` to change it), so add `OPENAI_API_KEY` too. Without it you can still upload your own portrait. Generated and uploaded portraits are saved in `data/portraits/` on the machine running the app.
 
-Everything except the AI buttons works without keys.
+Everything except the AI buttons works without keys, and the app shows a setup banner listing any missing key.
+
+## Backups
+
+Characters are saved in your browser. Use **Export backup** on the home page to download them (portraits included) as one JSON file, and **Import backup** to load them back or move them to another computer.
 
 Then open http://localhost:3000.
 

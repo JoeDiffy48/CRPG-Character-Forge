@@ -1,5 +1,5 @@
 import { RULESETS } from "@/data/rulesets";
-import { aiErrorResponse, generate } from "@/lib/ai";
+import { aiErrorResponse, generate, readJson } from "@/lib/ai";
 import { PORTRAIT_STYLES, portraitPromptSchema, SYSTEM_PROMPT } from "@/lib/builder";
 import { describeCharacter } from "@/lib/character";
 import { generatePortrait, imageErrorResponse } from "@/lib/images";
@@ -13,8 +13,13 @@ interface Body {
   prompt?: string;
 }
 
+// Allow slow AI calls when deployed to serverless hosts.
+export const maxDuration = 300;
+
 export async function POST(req: Request) {
-  const { character, style, prompt: givenPrompt } = (await req.json()) as Body;
+  const body = await readJson<Body>(req);
+  if (body instanceof Response) return body;
+  const { character, style, prompt: givenPrompt } = body;
   if (!character || !(character.system in RULESETS)) {
     return Response.json({ error: "Missing or invalid character" }, { status: 400 });
   }

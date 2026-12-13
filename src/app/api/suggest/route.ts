@@ -1,5 +1,5 @@
 import { getRuleset, RULESETS } from "@/data/rulesets";
-import { aiErrorResponse, generate } from "@/lib/ai";
+import { aiErrorResponse, generate, readJson } from "@/lib/ai";
 import { clampAbilities, rulesetBrief, suggestionSchema, SYSTEM_PROMPT } from "@/lib/builder";
 import type { SystemId } from "@/lib/types";
 
@@ -13,8 +13,12 @@ interface Body {
   current?: Record<string, unknown>;
 }
 
+// Allow slow AI calls when deployed to serverless hosts.
+export const maxDuration = 300;
+
 export async function POST(req: Request) {
-  const body = (await req.json()) as Body;
+  const body = await readJson<Body>(req);
+  if (body instanceof Response) return body;
   if (!(body.system in RULESETS)) return Response.json({ error: "Unknown system" }, { status: 400 });
   if (!body.idea?.trim() && !body.answers?.length) {
     return Response.json({ error: "Describe your idea or answer the quiz first." }, { status: 400 });

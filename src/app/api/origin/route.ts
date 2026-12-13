@@ -1,11 +1,16 @@
 import { RULESETS } from "@/data/rulesets";
-import { aiErrorResponse, generate } from "@/lib/ai";
+import { aiErrorResponse, generate, readJson } from "@/lib/ai";
 import { dossierSchema, SYSTEM_PROMPT } from "@/lib/builder";
 import { describeCharacter } from "@/lib/character";
 import type { Character } from "@/lib/types";
 
+// Allow slow AI calls when deployed to serverless hosts.
+export const maxDuration = 300;
+
 export async function POST(req: Request) {
-  const { character } = (await req.json()) as { character: Character };
+  const body = await readJson<{ character: Character }>(req);
+  if (body instanceof Response) return body;
+  const { character } = body;
   if (!character || !(character.system in RULESETS)) {
     return Response.json({ error: "Missing or invalid character" }, { status: 400 });
   }

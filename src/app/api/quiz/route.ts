@@ -1,10 +1,15 @@
 import { getRuleset, RULESETS } from "@/data/rulesets";
-import { aiErrorResponse, generate } from "@/lib/ai";
+import { aiErrorResponse, generate, readJson } from "@/lib/ai";
 import { quizSchema, SYSTEM_PROMPT } from "@/lib/builder";
 import type { SystemId } from "@/lib/types";
 
+// Allow slow AI calls when deployed to serverless hosts.
+export const maxDuration = 300;
+
 export async function POST(req: Request) {
-  const { system, theme } = (await req.json()) as { system: SystemId; theme?: string };
+  const body = await readJson<{ system: SystemId; theme?: string }>(req);
+  if (body instanceof Response) return body;
+  const { system, theme } = body;
   if (!(system in RULESETS)) return Response.json({ error: "Unknown system" }, { status: 400 });
   const rules = getRuleset(system);
 

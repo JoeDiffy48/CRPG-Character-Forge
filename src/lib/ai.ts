@@ -66,3 +66,12 @@ export function aiErrorResponse(error: unknown): Response {
   console.error(error);
   return Response.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 500 });
 }
+
+/** Parse a JSON request body, or return a 400 response. */
+export async function readJson<T>(req: Request): Promise<T | Response> {
+  try {
+    return (await req.json()) as T;
+  } catch {
+    return Response.json({ error: "Request body must be JSON" }, { status: 400 });
+  }
+}

@@ -4,7 +4,12 @@ const MAX_BYTES = 8 * 1024 * 1024;
 
 /** Upload your own portrait image. */
 export async function POST(req: Request) {
-  const form = await req.formData();
+  let form: FormData;
+  try {
+    form = await req.formData();
+  } catch {
+    return Response.json({ error: "Upload an image as form data" }, { status: 400 });
+  }
   const file = form.get("file");
   if (!(file instanceof File)) return Response.json({ error: "No file uploaded" }, { status: 400 });
   if (file.size > MAX_BYTES) return Response.json({ error: "Images must be under 8 MB" }, { status: 413 });
