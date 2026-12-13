@@ -10,6 +10,8 @@ import {
   startingHitPoints,
 } from "@/lib/character";
 import { saveCharacter } from "@/lib/storage";
+import BuildAssistant from "./BuildAssistant";
+import type { Suggestion } from "@/lib/builder";
 import { ABILITY_KEYS, ABILITY_NAMES, type Character, type Option } from "@/lib/types";
 
 const STANDARD_ARRAY = [15, 14, 13, 12, 10, 8];
@@ -92,6 +94,23 @@ export default function CharacterEditor({ initial }: { initial: Character }) {
     update((prev) => ({ ...prev, [key]: value }));
   }
 
+  function applySuggestion(s: Suggestion) {
+    update((p) => ({
+      ...p,
+      name: s.name,
+      lineageId: s.lineageId,
+      customLineage: s.customLineage,
+      heritageId: s.heritageId,
+      classId: s.classId,
+      subclass: s.subclass,
+      backgroundId: s.backgroundId,
+      abilities: s.abilities,
+      alignment: s.alignment,
+      appearance: s.appearance,
+      personality: s.personality,
+    }));
+  }
+
   const lineage = rules.lineages.find((l) => l.id === c.lineageId);
   const klass = rules.classes.find((k) => k.id === c.classId);
   const background = rules.backgrounds.find((b) => b.id === c.backgroundId);
@@ -108,6 +127,8 @@ export default function CharacterEditor({ initial }: { initial: Character }) {
           <h1 className="font-serif text-3xl text-amber-200">{c.name || "New character"}</h1>
           <span className="text-xs text-stone-500">{saved ? "Saved" : "Saving…"}</span>
         </div>
+
+        <BuildAssistant character={c} onApply={applySuggestion} />
 
         <Section title="Identity">
           <div className="grid gap-4 sm:grid-cols-3">
@@ -289,7 +310,7 @@ export default function CharacterEditor({ initial }: { initial: Character }) {
           </div>
         </div>
         <div className="rounded-lg border border-dashed border-stone-700 p-4 text-sm text-stone-500">
-          Coming next: AI quiz and prompt builder, origin story, DM dossier, and portrait.
+          Coming next: origin story, DM dossier, and portrait.
         </div>
       </aside>
     </div>
