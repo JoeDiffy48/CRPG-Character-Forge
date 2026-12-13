@@ -29,13 +29,19 @@ export default function Home() {
         <ul className="grid gap-4 sm:grid-cols-2">
           {characters.map((c) => (
             <li key={c.id} className="rounded-lg border border-stone-700 bg-stone-800/60 p-5">
-              <Link href={`/character/${c.id}`} className="block">
+              <Link href={`/character/${c.id}`} className="flex gap-4">
+                {c.portraitUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={c.portraitUrl} alt="" className="h-24 w-16 shrink-0 rounded object-cover" />
+                )}
+                <div>
                 <div className="text-xs uppercase tracking-wider text-amber-400">
                   {getRuleset(c.system).shortName}
                 </div>
                 <div className="mt-1 font-serif text-2xl">{c.name || "Unnamed hero"}</div>
                 <div className="mt-1 text-sm text-stone-400">
                   Level {c.level} {[lineageName(c), className(c)].filter(Boolean).join(" ") || "adventurer"}
+                </div>
                 </div>
               </Link>
               <button onClick={() => deleteCharacter(c.id)} className="mt-3 text-xs text-stone-500 hover:text-red-400">

@@ -124,3 +124,16 @@ export const dossierSchema = z.object({
 });
 
 export type Dossier = z.infer<typeof dossierSchema>;
+
+export const PORTRAIT_STYLES: Record<string, string> = {
+  painterly: "Painterly fantasy illustration, rich color, dramatic lighting",
+  ink: "Ink and watercolor illustration, loose linework, muted palette",
+  gothic: "Dark oil painting, chiaroscuro lighting, moody and gothic",
+  anime: "Anime-inspired cel-shaded illustration, clean lines, vibrant color",
+  realistic: "Photorealistic cinematic portrait, shallow depth of field",
+  pixel: "Detailed 32-bit pixel art portrait",
+};
+
+export const portraitPromptSchema = z.object({
+  prompt: z.string().describe("The full image prompt, 80 to 160 words"),
+});

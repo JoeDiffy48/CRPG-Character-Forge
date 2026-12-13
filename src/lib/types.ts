@@ -90,6 +90,8 @@ export interface Character {
   /** Player and DM dossier, generated with the origin story. */
   dossier?: Dossier | null;
   portraitUrl: string;
+  /** The prompt used for the last generated portrait. */
+  portraitPrompt?: string;
   createdAt: string;
   updatedAt: string;
 }

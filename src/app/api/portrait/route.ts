@@ -1,0 +1,49 @@
+import { RULESETS } from "@/data/rulesets";
+import { aiErrorResponse, generate } from "@/lib/ai";
+import { PORTRAIT_STYLES, portraitPromptSchema, SYSTEM_PROMPT } from "@/lib/builder";
+import { describeCharacter } from "@/lib/character";
+import { generatePortrait, imageErrorResponse } from "@/lib/images";
+import { savePortrait } from "@/lib/portraits";
+import type { Character } from "@/lib/types";
+
+interface Body {
+  character: Character;
+  style?: string;
+  /** Use this prompt as-is instead of asking Claude to write one. */
+  prompt?: string;
+}
+
+export async function POST(req: Request) {
+  const { character, style, prompt: givenPrompt } = (await req.json()) as Body;
+  if (!character || !(character.system in RULESETS)) {
+    return Response.json({ error: "Missing or invalid character" }, { status: 400 });
+  }
+
+  try {
+    let prompt = givenPrompt?.trim();
+    if (!prompt) {
+      const styleText = PORTRAIT_STYLES[style ?? ""] ?? PORTRAIT_STYLES.painterly;
+      const written = await generate({
+        schema: portraitPromptSchema,
+        system: SYSTEM_PROMPT,
+        effort: "low",
+        prompt: [
+          "Write an image-generation prompt for a portrait of this tabletop RPG character.",
+          "",
+          describeCharacter(character),
+          character.originStory ? `\nOrigin story (for mood and background details):\n${character.originStory.slice(0, 2000)}` : "",
+          "",
+          `Art style: ${styleText}.`,
+          "Guidelines: head-and-shoulders to waist-up portrait in a vertical frame; describe face, build, hair, clothing, armor and gear that fit the class; an expression that fits the personality; a simple background that hints at their origin.",
+          "Do not name real artists, studios, franchises, or copyrighted characters. No text, letters, or watermarks in the image.",
+        ].join("\n"),
+      });
+      prompt = written.prompt;
+    }
+    const bytes = await generatePortrait(prompt);
+    const url = await savePortrait(bytes, "webp");
+    return Response.json({ url, prompt });
+  } catch (error) {
+    return imageErrorResponse(error) ?? aiErrorResponse(error);
+  }
+}

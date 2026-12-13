@@ -10,7 +10,9 @@ cp .env.example .env.local   # then paste your Anthropic API key into .env.local
 npm run dev
 ```
 
-The AI features use Claude (`claude-opus-5-5`) through the Anthropic API. Get a key at https://console.anthropic.com/settings/keys. Everything except the AI buttons works without a key.
+The AI features use Claude (`claude-opus-5-5`) through the Anthropic API. Get a key at https://console.anthropic.com/settings/keys. Portraits use OpenAI's image API (`gpt-image-2.6-flare` by default; set `OPENAI_IMAGE_MODEL` to change it), so add `OPENAI_API_KEY` too. Without it you can still upload your own portrait. Generated and uploaded portraits are saved in `data/portraits/` on the machine running the app.
+
+Everything except the AI buttons works without keys.
 
 Then open http://localhost:3000.
 
@@ -25,6 +27,7 @@ Then open http://localhost:3000.
 - `src/app/api/suggest`, `src/app/api/quiz` – server routes that call Claude (the key never reaches the browser).
 - `src/components/OriginPanel.tsx`, `src/components/DossierView.tsx` – origin story writer and the printable player/DM dossier (`/character/[id]/dossier`).
 - `src/app/api/origin` – server route that writes the story and dossier.
+- `src/components/PortraitPanel.tsx`, `src/app/api/portrait`, `src/app/api/portraits` – portrait generation (Claude writes the prompt, OpenAI paints it), upload, and serving.
 - `src/lib/ai.ts`, `src/lib/builder.ts` – Claude client, prompts, and output schemas.
 
 ## Plan
@@ -32,4 +35,4 @@ Then open http://localhost:3000.
 1. Web app and ruleset-aware character model (done)
 2. Race/class picker: prompt or AI quiz (done)
 3. Origin story and player/DM dossier (done)
-4. Character portrait
+4. Character portrait (done)

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getRuleset } from "@/data/rulesets";
 import {
   abilityModifier,
@@ -13,6 +13,7 @@ import {
 import { saveCharacter } from "@/lib/storage";
 import BuildAssistant from "./BuildAssistant";
 import OriginPanel from "./OriginPanel";
+import PortraitPanel from "./PortraitPanel";
 import type { Suggestion } from "@/lib/builder";
 import { ABILITY_KEYS, ABILITY_NAMES, type Character, type Option } from "@/lib/types";
 
@@ -78,14 +79,23 @@ export default function CharacterEditor({ initial }: { initial: Character }) {
   const [saved, setSaved] = useState(true);
   const rules = getRuleset(c.system);
 
-  // Autosave shortly after each change.
+  // Autosave shortly after each change, and flush any pending change when leaving the page.
+  const pending = useRef<Character | null>(null);
   useEffect(() => {
+    pending.current = c;
     const t = setTimeout(() => {
       saveCharacter(c);
+      pending.current = null;
       setSaved(true);
     }, 400);
     return () => clearTimeout(t);
   }, [c]);
+  useEffect(
+    () => () => {
+      if (pending.current) saveCharacter(pending.current);
+    },
+    [],
+  );
 
   function update(fn: (prev: Character) => Character) {
     setSaved(false);
@@ -286,7 +296,8 @@ export default function CharacterEditor({ initial }: { initial: Character }) {
         <OriginPanel character={c} onChange={(patch) => update((p) => ({ ...p, ...patch }))} />
       </div>
 
-      <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
+      <aside className="space-y-4">
+        <PortraitPanel character={c} onChange={(patch) => update((p) => ({ ...p, ...patch }))} />
         <div className="rounded-lg border border-amber-700/50 bg-stone-800/60 p-5">
           <div className="text-xs uppercase tracking-wider text-amber-400">{rules.shortName}</div>
           <div className="mt-1 font-serif text-2xl">{c.name || "Unnamed hero"}</div>
@@ -321,9 +332,6 @@ export default function CharacterEditor({ initial }: { initial: Character }) {
             Open dossier
           </Link>
         )}
-        <div className="rounded-lg border border-dashed border-stone-700 p-4 text-sm text-stone-500">
-          Coming next: character portrait.
-        </div>
       </aside>
     </div>
   );
