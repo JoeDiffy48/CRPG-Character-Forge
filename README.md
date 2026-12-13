@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Character Forge
 
-## Getting Started
+AI-assisted character creation for D&D 5e and Pathfinder 2e (Next.js web app).
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Layout
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `src/data/rulesets/` – one file per game system (5e SRD 5.2, PF2e Player Core). Add a system by adding a file and registering it in `index.ts`.
+- `src/lib/types.ts` – the shared character model.
+- `src/lib/character.ts` – helpers (modifiers, hit points, names).
+- `src/lib/storage.ts` – saves characters in the browser (localStorage).
+- `src/components/CharacterEditor.tsx` – the character sheet editor.
 
-## Learn More
+## Plan
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Web app and ruleset-aware character model (done)
+2. Race/class picker: prompt or AI quiz
+3. Origin story and player/DM dossier
+4. Character portrait
