@@ -14,6 +14,7 @@ import {
   startingHitPoints,
 } from "@/lib/character";
 import { useCharacters } from "@/lib/storage";
+import Portrait from "./Portrait";
 import { ABILITY_KEYS, type Character } from "@/lib/types";
 
 type View = "player" | "dm";
@@ -113,10 +114,7 @@ export default function DossierView() {
       </div>
 
       <header className="flex gap-5">
-        {c.portraitUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={c.portraitUrl} alt={`Portrait of ${c.name}`} className="h-40 w-32 rounded-lg object-cover" />
-        )}
+        <Portrait portrait={c.portraitUrl} alt={`Portrait of ${c.name}`} className="h-40 w-32 rounded-lg object-cover" />
         <div>
           <div className="text-xs uppercase tracking-wider text-amber-400 print:text-stone-600">
             {rules.shortName} · {view === "player" ? "Player dossier" : "DM dossier · secret"}

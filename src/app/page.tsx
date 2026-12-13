@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { exportCharacters, importCharacters } from "@/lib/backup";
+import Portrait from "@/components/Portrait";
+import { deletePortrait } from "@/lib/portraitStore";
 import { getRuleset } from "@/data/rulesets";
 import { className, lineageName } from "@/lib/character";
 import { deleteCharacter, sortByRecent, useCharacters } from "@/lib/storage";
@@ -22,8 +24,10 @@ export default function Home() {
     }
   }
 
-  function remove(c: { id: string; name: string }) {
-    if (confirm(`Delete ${c.name || "this character"}? This can't be undone.`)) deleteCharacter(c.id);
+  function remove(c: { id: string; name: string; portraitUrl: string }) {
+    if (!confirm(`Delete ${c.name || "this character"}? This can't be undone.`)) return;
+    deleteCharacter(c.id);
+    if (c.portraitUrl) deletePortrait(c.portraitUrl).catch(() => {});
   }
 
   return (
@@ -72,10 +76,7 @@ export default function Home() {
           {characters.map((c) => (
             <li key={c.id} className="rounded-lg border border-stone-700 bg-stone-800/60 p-5">
               <Link href={`/character/${c.id}`} className="flex gap-4">
-                {c.portraitUrl && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.portraitUrl} alt="" className="h-24 w-16 shrink-0 rounded object-cover" />
-                )}
+                <Portrait portrait={c.portraitUrl} alt="" className="h-24 w-16 shrink-0 rounded object-cover" />
                 <div>
                 <div className="text-xs uppercase tracking-wider text-amber-400">
                   {getRuleset(c.system).shortName}

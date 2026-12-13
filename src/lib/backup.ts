@@ -1,6 +1,7 @@
 "use client";
 
 import { RULESETS } from "@/data/rulesets";
+import { blobToDataUrl, dataUrlToBlob, loadPortrait, savePortrait } from "./portraitStore";
 import { saveCharacter } from "./storage";
 import type { Character } from "./types";
 
@@ -11,18 +12,9 @@ interface BackupFile {
   characters: (Character & { portraitData?: string })[];
 }
 
-async function toDataUrl(url: string): Promise<string | undefined> {
-  try {
-    const blob = await (await fetch(url)).blob();
-    return await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
-  } catch {
-    return undefined;
-  }
+async function toDataUrl(ref: string): Promise<string | undefined> {
+  const blob = await loadPortrait(ref);
+  return blob ? blobToDataUrl(blob) : undefined;
 }
 
 /** Download every character, with portraits embedded, as one JSON file. */
@@ -61,12 +53,9 @@ export async function importCharacters(file: File): Promise<number> {
   for (const raw of data.characters) {
     if (!raw?.id || !(raw.system in RULESETS)) continue;
     const { portraitData, ...character } = raw;
-    if (portraitData) {
-      const form = new FormData();
-      form.append("file", await (await fetch(portraitData)).blob());
-      const res = await fetch("/api/portraits", { method: "POST", body: form });
-      character.portraitUrl = res.ok ? ((await res.json()) as { url: string }).url : "";
-    }
+    character.portraitUrl = portraitData?.startsWith("data:image/")
+      ? await savePortrait(await dataUrlToBlob(portraitData))
+      : "";
     saveCharacter(character);
     count++;
   }

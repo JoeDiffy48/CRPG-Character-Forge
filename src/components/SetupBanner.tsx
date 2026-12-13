@@ -29,7 +29,7 @@ export default function SetupBanner() {
       <ul className="mt-2 list-disc space-y-1 pl-5">
         {!status.anthropic && (
           <li>
-            Add <code>ANTHROPIC_API_KEY</code> to <code>.env.local</code> for the build assistant, quiz, and origin
+            Add <code>ANTHROPIC_API_KEY</code> for the build assistant, quiz, and origin
             stories. Get a key at{" "}
             <a className="underline" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer">
               console.anthropic.com
@@ -39,7 +39,7 @@ export default function SetupBanner() {
         )}
         {!status.openai && (
           <li>
-            Add <code>OPENAI_API_KEY</code> to <code>.env.local</code> for generated portraits (uploading your own works
+            Add <code>OPENAI_API_KEY</code> for generated portraits (uploading your own works
             without it). Get a key at{" "}
             <a className="underline" href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer">
               platform.openai.com
@@ -48,7 +48,10 @@ export default function SetupBanner() {
           </li>
         )}
       </ul>
-      <p className="mt-2 text-sky-300">Then restart the app (stop it and run npm run dev again).</p>
+      <p className="mt-2 text-sky-300">
+        On Vercel: Project → Settings → Environment Variables, then redeploy. Running locally: put them in{" "}
+        <code>.env.local</code> and restart.
+      </p>
     </div>
   );
 }

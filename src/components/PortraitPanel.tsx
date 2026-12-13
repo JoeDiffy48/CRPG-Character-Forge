@@ -1,7 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { dataUrlToBlob, deletePortrait, savePortrait } from "@/lib/portraitStore";
 import type { Character } from "@/lib/types";
+import Portrait from "./Portrait";
+
+const UPLOAD_TYPES = ["image/png", "image/jpeg", "image/webp"];
+const MAX_UPLOAD = 8 * 1024 * 1024;
 
 const STYLES: [string, string][] = [
   ["painterly", "Painterly fantasy"],
@@ -25,14 +30,15 @@ export default function PortraitPanel({
   const fileInput = useRef<HTMLInputElement>(null);
   const ready = !!(character.classId || character.lineageId);
 
-  async function request(label: string, init: () => Promise<Response>) {
+  async function task(label: string, fn: () => Promise<{ blob: Blob; prompt?: string }>) {
     setBusy(label);
     setError(null);
     try {
-      const res = await init();
-      const data = (await res.json()) as { url?: string; prompt?: string; error?: string };
-      if (!res.ok || !data.url) throw new Error(data.error ?? `Request failed (${res.status})`);
-      onChange({ portraitUrl: data.url, ...(data.prompt ? { portraitPrompt: data.prompt } : {}) });
+      const { blob, prompt } = await fn();
+      const ref = await savePortrait(blob);
+      const old = character.portraitUrl;
+      onChange({ portraitUrl: ref, ...(prompt ? { portraitPrompt: prompt } : {}) });
+      if (old) deletePortrait(old).catch(() => {});
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -41,27 +47,31 @@ export default function PortraitPanel({
   }
 
   function generate(prompt?: string) {
-    return request("Painting your portrait… this can take up to a minute.", () =>
-      fetch("/api/portrait", {
+    return task("Painting your portrait… this can take up to a minute.", async () => {
+      const res = await fetch("/api/portrait", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ character, style, prompt }),
-      }),
-    );
+        body: JSON.stringify({ character: { ...character, dossier: null }, style, prompt }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { image?: string; prompt?: string; error?: string };
+      if (!res.ok || !data.image) throw new Error(data.error ?? `Request failed (${res.status})`);
+      return { blob: await dataUrlToBlob(data.image), prompt: data.prompt };
+    });
   }
 
   function upload(file: File) {
-    const form = new FormData();
-    form.append("file", file);
-    return request("Uploading…", () => fetch("/api/portraits", { method: "POST", body: form }));
+    return task("Saving…", async () => {
+      if (!UPLOAD_TYPES.includes(file.type)) throw new Error("Use a PNG, JPEG, or WebP image.");
+      if (file.size > MAX_UPLOAD) throw new Error("Images must be under 8 MB.");
+      return { blob: file };
+    });
   }
 
   return (
     <div className="rounded-lg border border-stone-700 bg-stone-800/60 p-4">
       <div className="aspect-[2/3] overflow-hidden rounded-md bg-stone-900">
         {character.portraitUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={character.portraitUrl} alt={`Portrait of ${character.name || "character"}`} className="h-full w-full object-cover" />
+          <Portrait portrait={character.portraitUrl} alt={`Portrait of ${character.name || "character"}`} className="h-full w-full object-cover" />
         ) : (
           <div className="flex h-full items-center justify-center p-6 text-center text-sm text-stone-500">
             {busy ? <span className="animate-pulse text-amber-300">{busy}</span> : "No portrait yet"}

@@ -3,7 +3,6 @@ import { aiErrorResponse, generate, readJson } from "@/lib/ai";
 import { PORTRAIT_STYLES, portraitPromptSchema, SYSTEM_PROMPT } from "@/lib/builder";
 import { describeCharacter } from "@/lib/character";
 import { generatePortrait, imageErrorResponse } from "@/lib/images";
-import { savePortrait } from "@/lib/portraits";
 import type { Character } from "@/lib/types";
 
 interface Body {
@@ -46,8 +45,8 @@ export async function POST(req: Request) {
       prompt = written.prompt;
     }
     const bytes = await generatePortrait(prompt);
-    const url = await savePortrait(bytes, "webp");
-    return Response.json({ url, prompt });
+    // The browser stores the image itself, so the server keeps nothing.
+    return Response.json({ image: `data:image/webp;base64,${bytes.toString("base64")}`, prompt });
   } catch (error) {
     return imageErrorResponse(error) ?? aiErrorResponse(error);
   }

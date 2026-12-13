@@ -10,9 +10,18 @@ cp .env.example .env.local   # then paste your Anthropic API key into .env.local
 npm run dev
 ```
 
-The AI features use Claude (`claude-opus-5-5`) through the Anthropic API. Get a key at https://console.anthropic.com/settings/keys. Portraits use OpenAI's image API (`gpt-image-2.6-flare` by default; set `OPENAI_IMAGE_MODEL` to change it), so add `OPENAI_API_KEY` too. Without it you can still upload your own portrait. Generated and uploaded portraits are saved in `data/portraits/` on the machine running the app.
+The AI features use Claude (`claude-opus-5-5`) through the Anthropic API. Get a key at https://console.anthropic.com/settings/keys. Portraits use OpenAI's image API (`gpt-image-2.6-flare` by default; set `OPENAI_IMAGE_MODEL` to change it), so add `OPENAI_API_KEY` too. Without it you can still upload your own portrait. Portraits are stored in your browser (IndexedDB), so the server keeps nothing.
 
 Everything except the AI buttons works without keys, and the app shows a setup banner listing any missing key.
+
+## Put it online (Vercel)
+
+1. Sign in at https://vercel.com with your GitHub account (the free Hobby plan is enough).
+2. Click **Add New → Project**, pick this repository, and click **Import**.
+3. Under **Environment Variables**, add `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, and `SITE_PASSWORD`.
+4. Click **Deploy**. Every push to `main` redeploys automatically.
+
+`SITE_PASSWORD` makes the browser ask for a password (any username) before showing the site, so strangers can't run up your API bills. Also set a monthly spend limit in the Anthropic and OpenAI consoles.
 
 ## Backups
 
