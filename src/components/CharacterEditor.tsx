@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { getRuleset } from "@/data/rulesets";
 import {
@@ -11,6 +12,7 @@ import {
 } from "@/lib/character";
 import { saveCharacter } from "@/lib/storage";
 import BuildAssistant from "./BuildAssistant";
+import OriginPanel from "./OriginPanel";
 import type { Suggestion } from "@/lib/builder";
 import { ABILITY_KEYS, ABILITY_NAMES, type Character, type Option } from "@/lib/types";
 
@@ -280,6 +282,8 @@ export default function CharacterEditor({ initial }: { initial: Character }) {
             </Field>
           </div>
         </Section>
+
+        <OriginPanel character={c} onChange={(patch) => update((p) => ({ ...p, ...patch }))} />
       </div>
 
       <aside className="space-y-4 lg:sticky lg:top-6 lg:self-start">
@@ -309,8 +313,16 @@ export default function CharacterEditor({ initial }: { initial: Character }) {
             ))}
           </div>
         </div>
+        {c.dossier && (
+          <Link
+            href={`/character/${c.id}/dossier`}
+            className="block rounded-lg border border-amber-700/50 p-4 text-center text-sm font-semibold text-amber-300 hover:bg-amber-500/10"
+          >
+            Open dossier
+          </Link>
+        )}
         <div className="rounded-lg border border-dashed border-stone-700 p-4 text-sm text-stone-500">
-          Coming next: origin story, DM dossier, and portrait.
+          Coming next: character portrait.
         </div>
       </aside>
     </div>

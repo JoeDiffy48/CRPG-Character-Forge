@@ -1,3 +1,7 @@
+import type { Dossier } from "./builder";
+
+export type { Dossier };
+
 export type SystemId = "dnd5e" | "pf2e";
 
 export type AbilityKey = "str" | "dex" | "con" | "int" | "wis" | "cha";
@@ -79,9 +83,12 @@ export interface Character {
   appearance: string;
   personality: string;
   notes: string;
-  /** Filled in by later steps (origin story, DM dossier, portrait). */
+  /** AI-written origin story (editable). */
   originStory: string;
-  dmSecrets: string;
+  /** Tone or details the player wants in the origin story. */
+  storyDirection: string;
+  /** Player and DM dossier, generated with the origin story. */
+  dossier?: Dossier | null;
   portraitUrl: string;
   createdAt: string;
   updatedAt: string;

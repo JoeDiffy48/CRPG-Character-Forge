@@ -22,7 +22,8 @@ export function newCharacter(system: SystemId): Character {
     personality: "",
     notes: "",
     originStory: "",
-    dmSecrets: "",
+    storyDirection: "",
+    dossier: null,
     portraitUrl: "",
     createdAt: now,
     updatedAt: now,
@@ -67,4 +68,38 @@ export function startingHitPoints(c: Character): number | null {
   const lineage = rules.lineages.find((l) => l.id === c.lineageId);
   const ancestryHp = lineage?.hp ?? 8;
   return ancestryHp + ((klass.hpPerLevel ?? 8) + con) * c.level;
+}
+
+export function backgroundName(c: Character): string {
+  return getRuleset(c.system).backgrounds.find((b) => b.id === c.backgroundId)?.name ?? "";
+}
+
+export function heritageName(c: Character): string {
+  const rules = getRuleset(c.system);
+  const lineage = rules.lineages.find((l) => l.id === c.lineageId);
+  return (
+    [...(lineage?.heritages ?? []), ...(rules.versatileHeritages ?? [])].find((h) => h.id === c.heritageId)?.name ?? ""
+  );
+}
+
+/** A plain-language description of the build, used in AI prompts. */
+export function describeCharacter(c: Character): string {
+  const rules = getRuleset(c.system);
+  const abilities = Object.entries(c.abilities)
+    .map(([k, v]) => `${k.toUpperCase()} ${rules.abilityMode === "score" ? v : formatModifier(v)}`)
+    .join(", ");
+  return [
+    `System: ${rules.name}`,
+    `Name: ${c.name || "(unnamed)"}${c.pronouns ? ` (${c.pronouns})` : ""}`,
+    `Level ${c.level} ${[lineageName(c), heritageName(c) && `(${heritageName(c)} heritage)`, className(c)].filter(Boolean).join(" ")}`,
+    c.subclass && `Subclass: ${c.subclass}`,
+    backgroundName(c) && `Background: ${backgroundName(c)}`,
+    `Abilities: ${abilities}`,
+    c.alignment && `${rules.id === "dnd5e" ? "Alignment" : "Edicts and anathema"}: ${c.alignment}`,
+    c.appearance && `Appearance: ${c.appearance}`,
+    c.personality && `Personality: ${c.personality}`,
+    c.notes && `Notes: ${c.notes}`,
+  ]
+    .filter(Boolean)
+    .join("\n");
 }

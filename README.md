@@ -23,11 +23,13 @@ Then open http://localhost:3000.
 - `src/components/CharacterEditor.tsx` – the character sheet editor.
 - `src/components/BuildAssistant.tsx` – "Build with AI": describe an idea or take a quiz.
 - `src/app/api/suggest`, `src/app/api/quiz` – server routes that call Claude (the key never reaches the browser).
+- `src/components/OriginPanel.tsx`, `src/components/DossierView.tsx` – origin story writer and the printable player/DM dossier (`/character/[id]/dossier`).
+- `src/app/api/origin` – server route that writes the story and dossier.
 - `src/lib/ai.ts`, `src/lib/builder.ts` – Claude client, prompts, and output schemas.
 
 ## Plan
 
 1. Web app and ruleset-aware character model (done)
 2. Race/class picker: prompt or AI quiz (done)
-3. Origin story and player/DM dossier
+3. Origin story and player/DM dossier (done)
 4. Character portrait

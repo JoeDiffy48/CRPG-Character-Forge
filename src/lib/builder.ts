@@ -96,3 +96,31 @@ export type Quiz = z.infer<typeof quizSchema>;
 export const SYSTEM_PROMPT = `You are a character-creation guide for tabletop RPGs. You help players turn ideas into playable, rules-legal level 1 characters.
 Only pick options from the lists you are given, using their exact ids. Favor builds that are fun to play and fit the player's concept over the strongest possible numbers.
 Write in an evocative but plain style. Do not reference copyrighted settings, named characters, or published adventures.`;
+
+export const dossierSchema = z.object({
+  originStory: z.string().describe("The character's origin story in three to five paragraphs, separated by blank lines"),
+  tagline: z.string().describe("A one-line hook that sums up the character"),
+  player: z.object({
+    summary: z.string().describe("Two or three sentences the player can read aloud to introduce the character"),
+    ideals: z.array(z.string()),
+    bonds: z.array(z.string()),
+    flaws: z.array(z.string()),
+    goals: z.array(z.string()).describe("Short- and long-term goals"),
+    roleplayTips: z.array(z.string()).describe("Mannerisms, voice, catchphrases, and how they react under pressure"),
+  }),
+  dm: z.object({
+    secrets: z.array(z.string()).describe("Things the character does not know or hides; DM eyes only"),
+    plotHooks: z.array(z.string()).describe("Adventure hooks tied to the backstory"),
+    npcs: z.array(
+      z.object({
+        name: z.string(),
+        relationship: z.string().describe("e.g. mentor, rival, sibling, creditor"),
+        description: z.string(),
+      }),
+    ),
+    complications: z.array(z.string()).describe("Ways the past could come back to cause trouble"),
+    mechanicsNotes: z.string().describe("Brief notes on how the build plays and what to watch for at the table"),
+  }),
+});
+
+export type Dossier = z.infer<typeof dossierSchema>;
